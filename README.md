@@ -62,20 +62,21 @@ After: ~~Hello,~~ hello, ~~um,~~ testing, my name is Angela, and this is, ~~um, 
 
 One thing stands out. Cutroom's cut for the first "um" ran from 2.09 s to 5.31 s, which is over three seconds. An "um" lasts well under one second. We think Whisper gave that um the wrong start and end times, which would explain why ums were still audible in the Reel.
 
-<!-- REMOVE THIS LINE WHEN THE IMAGES ARE IN docs/images
-
 ![Review screen: the transcript with cut words struck through](docs/images/review.png)
 *Figure 1. The review screen. Cut words are struck through.*
 
 ![Preview with the edit panel under it](docs/images/preview-edit.png)
-*Figure 2. Pausing the preview on a leftover "uh" and cutting it.*
+*Figure 2. Pausing the preview on a leftover "uh" and cutting it by hand. This run has hand-made edits, so it is not one of the two default-settings runs in the table.*
 
-![One captioned frame from the final Reel](docs/images/reel-frame.png)
-*Figure 3. A frame from the exported Reel.*
+![One captioned frame from the default-cuts Reel](docs/images/reel-frame.png)
+*Figure 3. A frame from the exported Reel (clip1, default cuts).*
 
-![Six seconds of the exported Reel](docs/images/reel-demo.gif)
+![Six seconds of the exported Reel (clip1, default cuts)](docs/images/reel-demo.gif)
 
-REMOVE THIS LINE TOO -->
+Full Reels (click to watch):
+
+- [clip1 with the default cuts only, 22 seconds](docs/clip1-reel.mp4). This is the run in the table.
+- [clip1 after our hand edits, 19 seconds](docs/final-reel.mp4). This is the final Reel from the screenshot in Figure 2.
 
 
 ## Discussion

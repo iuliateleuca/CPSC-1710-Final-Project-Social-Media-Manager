@@ -226,7 +226,7 @@ async function poll(){const t0=Date.now();statusEl.classList.add('busy');
   for(;;){const s=await(await fetch('/status/'+id,{cache:'no-store'})).json();
     if(s.state!=='working'){statusEl.classList.remove('busy');return s}
     statusEl.textContent=s.status+' · '+Math.round((Date.now()-t0)/1000)+'s';const l=$('#pvl');if(l)l.textContent=statusEl.textContent;await sleep(1000)}}
-function updateSummary(){strikeWords();const on=proposals.filter((p,i)=>boxes[i].checked);const secs=on.reduce((t,p)=>t+(p.end-p.start),0);
+function updateSummary(){strikeWords();const on=proposals.filter((p,i)=>boxes[i].checked);const secs=(()=>{let tot=0,end=-1;on.map(p=>[p.start,p.end]).sort((a,b)=>a[0]-b[0]).forEach(([a,b])=>{if(b<=end)return;tot+=b-Math.max(a,end);end=b});return tot})();
   sum.textContent=on.length+' of '+proposals.length+' cuts · '+secs.toFixed(1)+' s removed';renderBtn.textContent='Preview Reel'}
 function addRow(p){
   const row=document.createElement('div'),cb=document.createElement('input'),t=document.createElement('div'),tag=document.createElement('span'),b=document.createElement('b'),small=document.createElement('small'),acts=document.createElement('div'),play=document.createElement('button'),edit=document.createElement('button'),adj=document.createElement('div');
