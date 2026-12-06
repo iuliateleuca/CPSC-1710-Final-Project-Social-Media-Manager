@@ -45,11 +45,11 @@ We ran Cutroom on 2 clips, with the default settings and no manual edits. The ta
 
 | Clip | Length (s) | Words heard | Suggestions | Fillers | Pauses | Repeated words | On by default | Removed (s) | Reel (s) | Analysis (s) | Render (s) | Ums or uhs still heard | Repeats still heard |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
-| clip1.mp4 | 33.4 | 33 | 10 | 3 | 5 | 2 | 10 | 11.2 | 22.3 | 17 | 6 | 2 | 1 |
-| IMG_8742.MOV | 27.3 | 32 | 7 | 1 | 5 | 1 | 7 | 9.2 | 18.2 | 19 | 12 | ? | 2 |
+| clip1.mp4 | 33.4 | 33 | 10 | 3 | 5 | 2 | 10 | 11.2 | 22.3 | 17 | 6 | 3 | 0 |
+| IMG_8742.MOV | 27.3 | 32 | 7 | 1 | 5 | 1 | 7 | 9.2 | 18.2 | 19 | 12 | 0 | 2 |
 **What worked.** Cutroom was best at pauses. In clip1, it made 5 pause cuts, and 33.4 seconds became 22.3 seconds. In IMG_8742.MOV, 27.3 seconds became 18.2 seconds. Each clip took under 20 seconds to analyze and under 15 seconds to render.
 
-**What it missed.** In clip1, two ums were still in the Reel, at about 6 seconds and 18 seconds. The word "testing" was still repeated at about 2 seconds. In IMG_8742.MOV, "Take two" was still repeated at about 4 seconds, and "Yes, Angela" at about 14 seconds. The repeat rules need a sentence of three or more words, or the same words back to back with no full stop between them. Those two repeats are shorter than that.
+**What it missed.** In clip1, Cutroom listed 3 ums and uhs, and 3 were still audible in the Reel, at about 2, 6 and 18 seconds. The first one came right before "testing". In IMG_8742.MOV, no ums or uhs were left, but "Take two" was still repeated at about 4 seconds, and "Yes, Angela" at about 14 seconds. The repeat rules need a sentence of three or more words, or the same words back to back with no full stop between them. Those two repeats are shorter than that.
 
 **The joins.** Where a pause was removed, the cut sometimes sounded abrupt. The video jumps straight from one sentence to the next, with no fade.
 
