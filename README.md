@@ -41,8 +41,12 @@ Cutroom is a local Python app. A clip goes through six steps.
 
 We ran Cutroom on 5 clips. For each one, the table shows what it suggested, what it removed with the default settings, and how long it took. The last three columns are counted by hand after reviewing each clip.
 
-[PASTE THE TABLE FROM evaluate.py HERE, THEN ADD THE THREE HAND-COUNTED COLUMNS: suggestions unticked, cuts added by hand, ums still heard in the preview]
+We ran Cutroom on 2 clips, with the default settings and no manual edits. The table shows what it suggested, what it removed, and how long it took. The last two columns come from watching the finished Reels.
 
+| Clip | Length (s) | Words heard | Suggestions | Fillers | Pauses | Repeated words | On by default | Removed (s) | Reel (s) | Analysis (s) | Render (s) | Ums or uhs still heard | Repeats still heard |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| clip1.mp4 | 33.4 | 33 | 10 | 3 | 5 | 2 | 10 | 11.2 | 22.3 | 17 | 6 | 2 | 1 |
+| IMG_8742.MOV | 27.3 | 32 | 7 | 1 | 5 | 1 | 7 | 9.2 | 18.2 | 19 | 12 | ? | 2 |
 [ONE OR TWO SENTENCES ABOUT ONE REAL MOMENT: a specific clip and second where an "uh" was or wasn't caught, and what you did about it]
 
 Sample output from the 33-second clip. Crossed-out words were cut:
