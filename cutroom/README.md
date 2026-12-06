@@ -18,7 +18,7 @@ Nothing is cut until you approve it. You can change your picks and render again 
 
 This is a small Python program that runs on your own computer. It is not an installer.
 
-1. Install Python 3.12 and FFmpeg (with libass). On a Mac with Homebrew: `brew install python@3.12 ffmpeg`
+1. Install Python 3.12 and the **full** FFmpeg build. The plain `ffmpeg` Homebrew formula cannot draw captions, so the last step would fail. On a Mac with Homebrew: `brew install python@3.12 ffmpeg-full`, then in every Terminal window, before starting the app: `export PATH="/opt/homebrew/opt/ffmpeg-full/bin:$PATH"`
 2. Clone the repo and go into this folder: `git clone https://github.com/iuliateleuca/CPSC-1710-Final-Project-Social-Media-Manager.git`, then `cd CPSC-1710-Final-Project-Social-Media-Manager/cutroom`
 3. Create an environment and install Whisper:
    ```sh
@@ -32,6 +32,19 @@ This is a small Python program that runs on your own computer. It is not an inst
 The first run downloads Whisper's Turbo model (over 1 GB). Set `REELS_MODELS` to reuse a model folder you already have. Whisper runs on the CPU here, so allow a minute or more for a short clip.
 
 Everything stays on your computer. Videos are kept in a temporary folder that is deleted when you stop the server (Ctrl+C). Download your Reel before you stop it.
+
+## Troubleshooting
+
+- **"Processing failed" in the browser:** the real reason is printed in the Terminal, on a line starting with `[cutroom]`.
+- **`CERTIFICATE_VERIFY_FAILED` while Whisper downloads its model** (a VPN or security software is re-signing HTTPS traffic). Export your Mac's trusted certificates and point Python at them, then retry:
+  ```sh
+  security find-certificate -a -p /Library/Keychains/System.keychain /System/Library/Keychains/SystemRootCertificates.keychain ~/Library/Keychains/login.keychain-db > ~/macos-ca.pem
+  export SSL_CERT_FILE=$HOME/macos-ca.pem
+  ```
+  This is only needed for the first run. The model is saved afterwards.
+- **`FileNotFoundError` right after uploading:** ffmpeg is not on the path of the window running the app. Run `which ffmpeg`.
+- **Render fails at the captions step:** your ffmpeg lacks libass. Check with `ffmpeg -filters | grep subtitles`, and install `ffmpeg-full` as above.
+- **iPhone video:** `.mov` files from an iPhone are large (4K). If things are slow, convert first: `ffmpeg -i clip.MOV -map 0:v:0 -map 0:a:0 -vf "scale=1080:1920:force_original_aspect_ratio=decrease" -c:v libx264 -preset veryfast -crf 20 -c:a aac clip.mp4`
 
 ## Settings
 

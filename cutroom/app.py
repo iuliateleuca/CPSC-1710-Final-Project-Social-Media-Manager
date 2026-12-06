@@ -1,4 +1,4 @@
-import json, os, re, secrets, shutil, subprocess, tempfile, threading, webbrowser
+import json, os, re, secrets, shutil, subprocess, sys, tempfile, threading, webbrowser
 from takes import propose, merge_cuts
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -15,6 +15,14 @@ FILLER_PROMPT = "Umm, so, uh, these just came in... um, I mean, you know, hmm, t
 
 def run(*args, cwd):
     return subprocess.run(args, cwd=cwd, capture_output=True, text=True, check=True)
+
+
+def report(step, e):
+    """Print the real reason to the Terminal; the browser only gets a short message."""
+    detail = (getattr(e, 'stderr', '') or '').strip()[-1500:]
+    print(f"[cutroom] {step} failed: {e!r}", file=sys.stderr)
+    if detail:
+        print(detail, file=sys.stderr)
 
 
 def stamp(seconds):
@@ -52,19 +60,20 @@ def analyze(key, folder):
     try:
         common = ['ffmpeg', '-nostdin', '-hide_banner', '-y']
         job['status'] = 'Finding pauses'
-        log = run(*common, '-i', 'input', '-vn', '-af', 'silencedetect=n=-38dB:d=0.85', '-f', 'null', '-', cwd=folder).stderr
+        log = run(*common, '-i', 'input', '-map', '0:a:0', '-af', 'silencedetect=n=-38dB:d=0.85', '-f', 'null', '-', cwd=folder).stderr
         starts = re.findall(r'silence_start: ([\d.]+)', log)
         ends = re.findall(r'silence_end: ([\d.]+)', log)
         job['status'] = 'Listening for ums, uhs and repeated takes'
-        run(*common, '-i', 'input', '-vn', '-ac', '1', '-ar', '16000', 'source.wav', cwd=folder)
+        run(*common, '-i', 'input', '-map', '0:a:0', '-ac', '1', '-ar', '16000', 'source.wav', cwd=folder)
         segments = transcribe(folder)
         job['_words'] = [w for s in segments for w in s.get('words', [])]
         job['proposals'] = propose(segments, [(float(a), float(b)) for a, b in zip(starts, ends)])
         job['status'] = 'Making a preview'
-        run(*common, '-i', 'input', '-vf', 'scale=-2:540', '-c:v', 'libx264', '-preset', 'veryfast',
+        run(*common, '-i', 'input', '-map', '0:v:0', '-map', '0:a:0', '-vf', 'scale=960:960:force_original_aspect_ratio=decrease:force_divisible_by=2', '-c:v', 'libx264', '-preset', 'veryfast',
             '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-movflags', '+faststart', 'preview.mp4', cwd=folder)
         job.update(state='review', status=f"Review {len(job['proposals'])} suggested cuts")
     except Exception as e:
+        report('finding cuts', e)
         job.update(state='failed', error=str(e) if isinstance(e, ValueError) else 'Processing failed. Choose a readable video with a speech track.')
         shutil.rmtree(folder, ignore_errors=True)
     finally:
@@ -110,6 +119,7 @@ def render(key, folder, ids, prompt):
             '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', 'reel.mp4', cwd=folder)
         job.update(state='ready', status='Ready', cuts_applied=len(ids))
     except Exception as e:
+        report('rendering', e)
         job.update(state='review', status='Render failed',
                    error=str(e) if isinstance(e, ValueError) else 'Rendering failed. Try again.')
     finally:
