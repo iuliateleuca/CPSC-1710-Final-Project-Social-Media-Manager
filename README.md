@@ -68,10 +68,8 @@ One thing stands out. Cutroom's cut for the first "um" ran from 2.09 s to 5.31 s
 ![Preview with the edit panel under it](docs/images/preview-edit.png)
 *Figure 2. Pausing the preview on a leftover "uh" and cutting it by hand. This run has hand-made edits, so it is not one of the two default-settings runs in the table.*
 
-![One captioned frame from the default-cuts Reel](docs/images/reel-frame.png)
-*Figure 3. A frame from the exported Reel (clip1, default cuts).*
-
 ![Six seconds of the exported Reel (clip1, default cuts)](docs/images/reel-demo.gif)
+*Figure 3. Six seconds of the exported Reel (clip1, default cuts).*
 
 Full Reels (click to watch):
 
