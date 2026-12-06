@@ -39,24 +39,28 @@ Cutroom is a local Python app. A clip goes through six steps.
 
 ### Results
 
-We ran Cutroom on 5 clips. For each one, the table shows what it suggested, what it removed with the default settings, and how long it took. The last three columns are counted by hand after reviewing each clip.
-
 We ran Cutroom on 2 clips, with the default settings and no manual edits. The table shows what it suggested, what it removed, and how long it took. The last two columns come from watching the finished Reels.
 
 | Clip | Length (s) | Words heard | Suggestions | Fillers | Pauses | Repeated words | On by default | Removed (s) | Reel (s) | Analysis (s) | Render (s) | Ums or uhs still heard | Repeats still heard |
 |---|---|---|---|---|---|---|---|---|---|---|---|---|---|
 | clip1.mp4 | 33.4 | 33 | 10 | 3 | 5 | 2 | 10 | 11.2 | 22.3 | 17 | 6 | 3 | 0 |
 | IMG_8742.MOV | 27.3 | 32 | 7 | 1 | 5 | 1 | 7 | 9.2 | 18.2 | 19 | 12 | 0 | 2 |
-**What worked.** Cutroom was best at pauses. In clip1, it made 5 pause cuts, and 33.4 seconds became 22.3 seconds. In IMG_8742.MOV, 27.3 seconds became 18.2 seconds. Each clip took under 20 seconds to analyze and under 15 seconds to render.
 
-**What it missed.** In clip1, Cutroom listed 3 ums and uhs, and 3 were still audible in the Reel, at about 2, 6 and 18 seconds. The first one came right before "testing". In IMG_8742.MOV, no ums or uhs were left, but "Take two" was still repeated at about 4 seconds, and "Yes, Angela" at about 14 seconds. The repeat rules need a sentence of three or more words, or the same words back to back with no full stop between them. Those two repeats are shorter than that.
+**What worked.** In our two test clips, Cutroom was best at pauses. In clip1, it made 5 pause cuts, and 33.4 seconds became 22.3 seconds. In IMG_8742.MOV, 27.3 seconds became 18.2 seconds. Each clip took under 20 seconds to analyze and under 15 seconds to render.
 
-**The joins.** Where a pause was removed, the cut sometimes sounded abrupt. The video jumps straight from one sentence to the next, with no fade.
+**What it missed.** In clip1, Cutroom listed 3 ums and uhs, and 3 were still audible in the Reel, at about 2, 6 and 18 seconds. The first one came right before "testing". In IMG_8742.MOV, no ums or uhs were left, but "Take two" was still repeated at about 4 seconds, and "Yes, Angela" at about 14 seconds. The repeat rules need a sentence of three or more words, or the same words back to back with no full stop between them. Those two repeats are shorter than that. Two clips is a small sample, so we read these as examples, not as rates.
+
+**The joins.** Where a pause was removed, the cut sometimes sounded abrupt. The render joins the video and audio with hard cuts and no fade, so the sound jumps from one sentence to the next. A short fade of about 50 milliseconds at each join would likely soften it. We have not added one yet.
 
 Whisper also wrote "Cutroom" as "cut room" in IMG_8742.MOV, so the captions show it as two words.
-Sample output from the 33-second clip. Crossed-out words were cut:
 
-[PASTE THE REAL TRANSCRIPT HERE, with cut words crossed out like this: Before: So um these just came in today. After: ~~So um these just came in today.~~ So these just came in today.]
+Sample output from clip1. Words Cutroom marked for cutting are crossed out. The long pauses were cut too, but they are not words, so they do not show here.
+
+Before: Hello, hello, um, testing, my name is Angela, and this is, um, a test run, a test run for our AI social media manager slash video editor final project, yes. Uh, testing complete.
+
+After: ~~Hello,~~ hello, ~~um,~~ testing, my name is Angela, and this is, ~~um, a test run, a~~ test run for our AI social media manager slash video editor final project, ~~yes. Uh,~~ testing complete.
+
+One thing stands out. Cutroom's cut for the first "um" ran from 2.09 s to 5.31 s, which is over three seconds. An "um" lasts well under one second. We think Whisper gave that um the wrong start and end times, which would explain why ums were still audible in the Reel.
 
 <!-- REMOVE THIS LINE WHEN THE IMAGES ARE IN docs/images
 
@@ -71,11 +75,13 @@ Sample output from the 33-second clip. Crossed-out words were cut:
 
 ![Six seconds of the exported Reel](docs/images/reel-demo.gif)
 
+REMOVE THIS LINE TOO -->
+
 
 ## Discussion
 
-**What surprised us.** Cutroom made mistakes often. After the automatic cuts, some ums were still there and some transitions sounded jittery. For example, in Angela's original clip at about 12 seconds, Cutroom left out an um that ideally should have been cut. Instances like this are why we added manual editing. Users can highlight words in the transcript to cut or restore them. They can also nudge where a cut starts and ends, to mark a sound or cut a pause Whisper missed. Finally, users can pause the edited preview on a leftover "uh" to make refinements.
+**What surprised us.** Cutroom made mistakes often. In clip1, it listed 3 ums and uhs, but we still heard all 3 in the finished Reel, at about 2, 6 and 18 seconds. Even when a cut worked, the join could sound abrupt. That is why we added manual editing. Users can highlight words in the transcript to cut or restore them. They can also nudge where a cut starts and ends, or mark a sound Whisper missed. And they can pause the edited preview on a leftover "uh" and cut it right there.
 
 **Why the human stays in charge.** The creator films the video and approves every cut. That keeps the result feeling real, not generated. At Cutroom, we want to ensure that the human stays in the loop and keeps the creative direction.
 
-**What comes next.** We would love to add music and sound effects. Specifically, the owner could approve the tool's suggestions. Another idea is to try more advanced editing, like motion graphics and animations.
+**What comes next.** We would like to add a short fade at each join, so the cuts sound smoother. We think Whisper's timestamps for ums and uhs can be slightly off, so we would also test wider cuts around them. After that, we would love to add music and sound effects, where the owner approves the tool's suggestions. Another idea is more advanced editing, like motion graphics and animations.
