@@ -4,6 +4,8 @@ A local browser-based editor for talking-head videos. Upload a clip, and Cutroom
 
 Nothing is cut until you approve it. You can change your picks and render again without re-uploading.
 
+You can also highlight words in the transcript. A small **Cut** tag appears above them. Press it to remove those words, or press **Restore** to bring cut words back. Whisper sometimes leaves "um" and "uh" out of its transcript. The review screen shows what Whisper heard, and lets you mark the start and end of any sound it missed and add your own cut.
+
 ## What it suggests
 
 | Suggestion | Checked by default | How it is found |
@@ -12,6 +14,7 @@ Nothing is cut until you approve it. You can change your picks and render again 
 | Long pause (over 0.85 s) | yes | ffmpeg `silencedetect` |
 | Repeated take or restarted phrase | yes (the earlier take is cut) | Text similarity between sentences |
 | Spoken cue ("scratch that", "let me start over") | yes | Exact phrase match |
+| Repeated word ("I I think", "the the") | yes (the first copy is cut) | Word timestamps |
 | "you know", "I mean" | **no** (your call) | Whisper word timestamps |
 
 ## Run it
@@ -27,7 +30,7 @@ This is a small Python program that runs on your own computer. It is not an inst
    pip install openai-whisper==20250625
    ```
 4. Start it: `python app.py`. A browser tab opens on `127.0.0.1`.
-5. Choose a video with speech (try 30 to 60 seconds first), click **Find cuts**, review the list, then click **Create Reel**.
+5. Choose a video with speech (try 30 to 60 seconds first), click **Find cuts**, review the list, then click **Preview Reel**. The preview is the real finished video, with the cuts, captions and colors. If something is still wrong, edit and preview again. If it looks right, click **Download** to save it to your Downloads folder.
 
 The first run downloads Whisper's Turbo model (over 1 GB). Set `REELS_MODELS` to reuse a model folder you already have. Whisper runs on the CPU here, so allow a minute or more for a short clip.
 

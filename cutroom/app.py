@@ -1,4 +1,4 @@
-import json, os, re, secrets, shutil, subprocess, sys, tempfile, threading, webbrowser
+import json, os, re, secrets, shutil, subprocess, sys, tempfile, threading, time, webbrowser
 from takes import propose, merge_cuts
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
@@ -30,13 +30,21 @@ def stamp(seconds):
     return f"{ms//3600000:02}:{ms//60000%60:02}:{ms//1000%60:02},{ms%1000:03}"
 
 
+NAMED_COLORS = {'white': 'FFFFFF', 'gold': 'FFCA50', 'teal': '30C9C7', 'lime': 'BCF570', 'yellow': 'FFE600', 'red': 'FF3B30',
+                'blue': '3B82FF', 'pink': 'FF6EB4', 'orange': 'FF9500', 'purple': 'A855F7', 'green': '34C759', 'cyan': '22D3EE',
+                'black': '000000'}
+
+
 def caption_style(prompt):
-    colors = {'white': 'FFFFFF', 'gold': '50CAFF', 'teal': 'C7C930', 'lime': '70F5BC'}
-    matches = re.findall(r'\b(white|gold|teal|lime)\b', prompt.lower())
-    color = matches[-1] if matches else 'white'
-    large = bool(re.search(r'\b(large|big|oversized)\b', prompt.lower()))
-    label = f"{'Large' if large else 'Regular'} {color} captions"
-    style = f"FontName=Arial,FontSize={17 if large else 12},PrimaryColour=&H00{colors[color]},Bold=1,Outline=1,MarginV=60"
+    """Caption look from free text: any color name above or a #rrggbb code (the last one wins), plus 'large'."""
+    p = prompt.lower()
+    found = [(m.start(), v, k) for k, v in NAMED_COLORS.items() for m in re.finditer(r'\b%s\b' % k, p)]
+    found += [(m.start(), m.group(1).upper(), '#' + m.group(1).upper()) for m in re.finditer(r'#([0-9a-f]{6})\b', p)]
+    _, rgb, name = max(found) if found else (0, 'FFFFFF', 'white')
+    bgr = rgb[4:6] + rgb[2:4] + rgb[0:2]
+    large = bool(re.search(r'\b(large|big|oversized)\b', p))
+    label = f"{'Large' if large else 'Regular'} {name} captions"
+    style = f"FontName=Arial,FontSize={17 if large else 12},PrimaryColour=&H00{bgr},Bold=1,Outline=1,MarginV=60"
     return label, style
 
 
@@ -67,6 +75,9 @@ def analyze(key, folder):
         run(*common, '-i', 'input', '-map', '0:a:0', '-ac', '1', '-ar', '16000', 'source.wav', cwd=folder)
         segments = transcribe(folder)
         job['_words'] = [w for s in segments for w in s.get('words', [])]
+        job['transcript'] = ' '.join(w['word'].strip() for w in job['_words'])
+        job['words'] = [[w['word'].strip(), round(w['start'], 2), round(w['end'], 2)] for w in job['_words']]
+        print('[cutroom] heard:', job['transcript'], file=sys.stderr)
         job['proposals'] = propose(segments, [(float(a), float(b)) for a, b in zip(starts, ends)])
         job['status'] = 'Making a preview'
         run(*common, '-i', 'input', '-map', '0:v:0', '-map', '0:a:0', '-vf', 'scale=960:960:force_original_aspect_ratio=decrease:force_divisible_by=2', '-c:v', 'libx264', '-preset', 'veryfast',
@@ -82,12 +93,13 @@ def analyze(key, folder):
         gate.release()
 
 
-def render(key, folder, ids, prompt):
+def render(key, folder, ids, prompt, extra=()):
     """Step 2: cut ONLY what the owner approved, add captions, export the Reel."""
     job = jobs[key]
     try:
         common = ['ffmpeg', '-nostdin', '-hide_banner', '-y']
-        cuts = [(round(a * FPS) / FPS, round(b * FPS) / FPS) for a, b in merge_cuts(job['proposals'], ids)]
+        items = job['proposals'] + [dict(id=10**6 + i, start=a, end=b) for i, (a, b) in enumerate(extra)]
+        cuts = [(round(a * FPS) / FPS, round(b * FPS) / FPS) for a, b in merge_cuts(items, list(ids) + [i['id'] for i in items if i['id'] >= 10**6])]
         expr = '+'.join(f'gte(n,{round(a*FPS)})*lt(n,{round(b*FPS)})' for a, b in cuts) or '0'
         job['status'] = 'Preparing vertical cut'
         run(*common, '-i', 'input', '-map', '0:v:0', '-map', '0:a:0', '-vf',
@@ -117,7 +129,7 @@ def render(key, folder, ids, prompt):
         job['caption_style'], style = caption_style(prompt)
         run(*common, '-i', 'cut.mp4', '-vf', f"subtitles=words.srt:force_style='{style}'", '-c:v', 'libx264', '-threads', '4',
             '-preset', 'veryfast', '-pix_fmt', 'yuv420p', '-c:a', 'copy', '-movflags', '+faststart', 'reel.mp4', cwd=folder)
-        job.update(state='ready', status='Ready', cuts_applied=len(ids))
+        job.update(state='ready', status='Ready', cuts_applied=len(ids) + len(extra), cuts_used=[[a, b] for a, b in cuts])
     except Exception as e:
         report('rendering', e)
         job.update(state='review', status='Render failed',
@@ -184,7 +196,22 @@ class Handler(BaseHTTPRequestHandler):
         if self.path == '/upload': return self.upload(size)
         parts = self.path.strip('/').split('/')
         if len(parts) == 2 and parts[0] == 'render' and parts[1] in jobs: return self.start_render(parts[1], size)
+        if len(parts) == 2 and parts[0] == 'save' and parts[1] in jobs: return self.save(parts[1])
         self.send_error(404)
+
+    def save(self, key):
+        job = jobs[key]
+        reel = job['_folder'] / 'reel.mp4'
+        if job['state'] != 'ready' or not reel.exists(): return self.send_error(409)
+        try:  # copy the finished Reel into Downloads (or CUTROOM_SAVE_DIR)
+            dest = Path(os.environ.get('CUTROOM_SAVE_DIR') or Path.home() / 'Downloads')
+            dest.mkdir(parents=True, exist_ok=True)
+            target = dest / f"Cutroom-Reel-{time.strftime('%H%M%S')}.mp4"
+            shutil.copy(reel, target)
+        except OSError:
+            return self.send_error(500)
+        job['saved_to'] = str(target)
+        self.sendbytes(json.dumps({'saved_to': str(target)}).encode(), 'application/json')
 
     def upload(self, size):
         if not 0 < size <= 2 * 1024**3: return self.send_error(413)
@@ -214,13 +241,14 @@ class Handler(BaseHTTPRequestHandler):
             valid = {p['id'] for p in job['proposals']}
             ids = sorted({int(i) for i in body['ids']} & valid)
             prompt = str(body.get('prompt', ''))[:500]
+            extra = [(float(a), float(b)) for a, b in list(body.get('extra', []))[:100] if 0 <= float(a) < float(b) <= float(a) + 30]
         except (ValueError, KeyError, TypeError):
             return self.send_error(400)
         if not gate.acquire(False): return self.send_error(409)
         (job['_folder'] / 'reel.mp4').unlink(missing_ok=True)
         job.pop('error', None)
         job.update(state='working', status='Queued')
-        threading.Thread(target=render, args=(key, job['_folder'], ids, prompt), daemon=True).start()
+        threading.Thread(target=render, args=(key, job['_folder'], ids, prompt, extra), daemon=True).start()
         self.sendbytes(b'ok', 'text/plain')
 
 

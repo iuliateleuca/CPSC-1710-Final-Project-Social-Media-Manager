@@ -1,49 +1,349 @@
-<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Cutroom · Reel studio</title>
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Cutroom · Reel studio</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#101411;color:#f1f4e9;font:16px system-ui}header,main{max-width:1050px;margin:auto;padding:28px}header{display:flex;align-items:center;gap:12px;border-bottom:1px solid #3c453d;font-weight:700}i{background:#c2fa77;color:#172018;font:900 22px monospace;padding:5px 9px;border-radius:8px}main{padding-top:8vh;display:grid;grid-template-columns:1.2fr 1fr;gap:48px}h1{font-size:clamp(50px,7vw,88px);letter-spacing:-.075em;line-height:.95;margin:18px 0 26px}h2{letter-spacing:-.04em}p{color:#bec7ba;line-height:1.6}section{background:#202820;border:1px solid #444e42;border-radius:22px;padding:30px}input[type=file]{width:100%;padding:22px 10px;border:1px dashed #899482;border-radius:9px;color:#dde6d9}button,a{display:inline-block;border:0;background:#c2fa77;color:#172018;border-radius:10px;font:700 16px system-ui;padding:13px 22px;margin-top:20px;text-decoration:none;cursor:pointer}button:disabled{opacity:.45}video{width:100%;max-height:50vh;background:#101411;border-radius:12px}small{color:#a9b6a5} @media(max-width:700px){main{grid-template-columns:1fr;gap:16px;padding-top:20px}}
-label.k{display:block;font-weight:650;margin:20px 0 8px}textarea{width:100%;resize:vertical;min-height:86px;background:#161d17;color:#edf4e7;border:1px solid #737e70;border-radius:9px;padding:12px;font:inherit}textarea::placeholder{color:#aab6a8}
-#list{max-height:38vh;overflow:auto;margin:12px 0;border:1px solid #3c453d;border-radius:12px}
-.row{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border-bottom:1px solid #2e372d}.row:last-child{border-bottom:0}.row input{margin-top:5px}.row .t{flex:1;line-height:1.35}.row .t b{display:block}.row button.p{margin:0;padding:6px 10px;font-size:13px;background:#33402f;color:#dfeed3}
-.tag{font-size:12px;letter-spacing:.04em;text-transform:uppercase;color:#c2fa77}
-</style><header><i>➜</i> Cutroom</header><main><div><small>LOCAL VIDEO STUDIO</small><h1>Make the cut.</h1><p>Turn a talking-head video into a vertical Reel. Cutroom suggests cuts (ums, uhs, long pauses, repeated takes). You approve each one, then it edits and adds word-by-word captions.</p><small>1080 × 1920 &nbsp; / &nbsp; MP4 &nbsp; / &nbsp; Whisper</small></div><section><h2>Your footage</h2><input aria-label="Choose source video" id="file" type="file" accept="video/*,.mov"><p id="status" role="status">Choose a video with speech, up to 2 GB.</p><button id="go" disabled>Find cuts</button>
-<div id="review" hidden>
-<h2>Approve the cuts</h2><video id="src" controls></video>
-<div id="list"></div><small id="sum"></small><br>
-<label class="k" for="brief">Caption prompt</label><textarea id="brief" maxlength="500" placeholder="Use large gold captions."></textarea><small>Caption options include white, gold, teal or lime, in regular or large type.</small><br>
-<button id="render">Create Reel</button></div>
-<div id="result"></div></section></main>
+:root{--ink:#022925;--ink2:#17433e;--ink3:#2b5953;--deep:#0b6b63;--mint:#99F6E4;--line:rgba(5,59,54,.18)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;color:var(--ink);font:15px/1.5 -apple-system,"SF Pro Display",system-ui,sans-serif;background:#f3fbfa;overflow-x:hidden;-webkit-font-smoothing:antialiased}
+.bg{position:fixed;inset:0;z-index:-3;background:
+  radial-gradient(1000px 680px at 94% -6%,rgba(165,243,252,.95),transparent 62%),
+  radial-gradient(900px 680px at -4% 14%,rgba(153,246,228,.75),transparent 62%),
+  radial-gradient(900px 640px at 78% 66%,rgba(167,243,208,.60),transparent 64%),
+  radial-gradient(1000px 640px at 30% 118%,rgba(94,234,212,.45),transparent 60%),
+  linear-gradient(180deg,#fbfffe 0%,#ecfbf8 48%,#dcf6f1 100%)}
+.blob,.count{display:none}
+
+.top{max-width:1180px;margin:0 auto;padding:22px 28px 0;display:flex;align-items:center;justify-content:space-between;gap:16px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.2em;font-size:12px;text-transform:uppercase}
+.logo{display:grid;place-items:center;width:28px;height:28px;border:1.5px solid var(--ink);border-radius:50%;font-size:13px}
+.pill{display:flex;gap:2px;padding:4px;border-radius:999px;background:rgba(255,255,255,.8);border:1px solid var(--line)}
+.pill span{padding:6px 14px;border-radius:999px;font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--ink3)}
+.pill span.on{background:var(--ink);color:#fff}
+.pill span.done{color:var(--deep)}
+
+main{max-width:1180px;margin:0 auto;padding:34px 28px 70px;display:grid;grid-template-columns:minmax(0,.92fr) minmax(0,1.08fr);gap:28px;align-items:start}
+.left{position:sticky;top:18px;display:grid;gap:12px}
+.eyebrow{font-size:12px;font-weight:700;letter-spacing:.2em;text-transform:uppercase;color:var(--deep)}
+h1{font-size:clamp(46px,6vw,76px);font-weight:300;letter-spacing:-.05em;line-height:1;margin:14px 0 18px;color:var(--ink)}
+h1 em{font-style:normal;font-weight:400;color:var(--deep)}
+.lede{color:var(--ink2);font-size:16px;max-width:46ch;margin:0 0 12px}
+.chips{display:flex;flex-wrap:wrap;gap:6px 16px;font:600 12px ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--ink2)}
+
+.glass{background:rgba(255,255,255,.72);border:1px solid var(--line);border-radius:24px;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);box-shadow:0 18px 50px rgba(15,118,110,.12)}
+.step{display:grid;grid-template-columns:auto 1fr auto;gap:14px;align-items:center;padding:16px 20px;border-radius:18px;background:rgba(255,255,255,.55);border:1px solid var(--line)}
+.step .n{font:700 12px ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.12em;color:var(--ink3)}
+.step b{display:block;font-size:16px;font-weight:700;color:var(--ink)}
+.step p{margin:2px 0 0;font-size:14px;color:var(--ink2)}
+.step .dot{width:11px;height:11px;border-radius:50%;border:2px solid var(--ink3)}
+.step.on{background:#fff;border:2px solid var(--ink);padding:15px 19px}
+.step.on .dot{background:var(--ink);border-color:var(--ink)}
+.step.done .dot{background:var(--deep);border-color:var(--deep)}
+body.reviewing .lede,body.reviewing .step p,body.reviewing .chips{display:none}
+body.reviewing h1{font-size:clamp(34px,4vw,46px);margin:8px 0 4px}
+body.reviewing .step{padding:11px 18px}body.reviewing .step.on{padding:10px 17px}
+.stage{padding:14px}
+small,.hint{color:var(--ink3)}
+.stage .cap{display:block;margin:0 0 10px;font-size:11px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--ink2)}
+video{display:block;width:100%;background:#0b2f2c;border-radius:16px;object-fit:contain}
+#src{max-height:44vh}
+.panel{padding:28px;display:grid;gap:6px}
+h2{margin:0 0 4px;font-size:22px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+h3{margin:0;font-size:12px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--deep)}
+.sec{margin-top:22px;padding-top:20px;border-top:1px solid var(--line)}
+.hint{margin:6px 0 10px;font-size:14px}
+.status{margin:12px 2px 14px;color:var(--ink2);min-height:1.5em}
+.status.busy::before{content:"";display:inline-block;width:15px;height:15px;margin-right:9px;vertical-align:-3px;border:2px solid var(--mint);border-top-color:var(--deep);border-radius:50%;animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.drop{position:relative;display:grid;gap:4px;place-items:center;text-align:center;padding:30px 16px;border:1.5px dashed var(--ink3);border-radius:18px;background:rgba(255,255,255,.7);cursor:pointer}
+.drop:hover,.drop.over{border-color:var(--ink);background:#fff}
+.drop input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer}
+.drop .t1{font-weight:700;font-size:16px;word-break:break-all;color:var(--ink)}.drop .t2{font-size:13px;color:var(--ink3)}
+
+.btn{font:600 14px -apple-system,system-ui,sans-serif;color:var(--ink);border:1.5px solid var(--ink3);background:#fff;border-radius:999px;padding:10px 20px;cursor:pointer;text-decoration:none;display:inline-block}
+.btn:hover:not(:disabled){border-color:var(--ink);background:#f1fdfa}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.primary{background:var(--ink);color:#fff;border-color:var(--ink)}
+.btn.primary:hover:not(:disabled){background:var(--deep);border-color:var(--deep)}
+.btn.sm{padding:6px 14px;font-size:13px}
+.bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin-top:10px}
+
+#list{max-height:34vh;overflow:auto;padding-right:4px;margin-top:10px}
+.row{display:flex;gap:12px;align-items:center;padding:10px 12px;margin-bottom:8px;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.row input{appearance:none;-webkit-appearance:none;flex:none;width:20px;height:20px;margin:0;border-radius:6px;border:2px solid var(--ink3);background:#fff;display:grid;place-content:center;cursor:pointer}
+.row input:checked{background:var(--ink);border-color:var(--ink)}
+.row input:checked::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.row .t{flex:1;min-width:0;line-height:1.35}
+.row .t b{display:block;font-weight:700;overflow-wrap:anywhere;color:var(--ink)}
+.acts{display:flex;gap:6px;flex:none}
+.adj{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;margin-top:9px;padding-top:9px;border-top:1px solid var(--line)}
+.adj[hidden]{display:none}
+.adj .grp{display:flex;align-items:center;gap:5px}
+.adj .grp>span{font-size:11px;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:var(--ink3);margin-right:2px}
+.adj .grp>span.v{font:700 13px ui-monospace,SFMono-Regular,Menlo,monospace;min-width:66px;text-align:center;text-transform:none;letter-spacing:0;color:var(--ink);margin:0}
+.btn.xs{padding:2px 10px;font-size:14px;line-height:1.3}
+.tag{display:inline-block;margin-bottom:3px;padding:1px 9px;border-radius:999px;background:var(--mint);color:var(--ink);font-size:10.5px;font-weight:700;letter-spacing:.14em;text-transform:uppercase}
+
+#tx{max-height:26vh;overflow:auto;line-height:2.15;font-size:16px;padding:14px 16px;border-radius:16px;background:#fff;border:1px solid var(--line);color:var(--ink)}
+#tx span{cursor:pointer;border-radius:5px;padding:1px 0}
+#tx span:hover{background:rgba(153,246,228,.6)}
+#tx span.cut{text-decoration:line-through;text-decoration-color:#be123c;color:#9f1239;background:#ffe4e6}
+#tx span.gap{color:var(--ink3);font-size:12px;padding:0 3px}
+#tx ::selection{background:var(--mint);color:var(--ink)}
+#pop{position:fixed;z-index:60;display:flex;gap:4px;padding:4px;border-radius:999px;background:#fff;border:1.5px solid var(--ink);box-shadow:0 10px 28px rgba(5,59,54,.25);transform:translate(-50%,calc(-100% - 11px))}
+#pop[hidden],#pop button[hidden]{display:none}
+#pop::after{content:"";position:absolute;left:50%;bottom:-7px;width:10px;height:10px;background:#fff;border-right:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);transform:translateX(-50%) rotate(45deg)}
+#pop button{font:600 13px -apple-system,system-ui,sans-serif;border:0;border-radius:999px;padding:7px 15px;cursor:pointer;color:var(--ink);background:var(--mint)}
+#pop button:hover{background:#6ee7d6}
+#pop #pcut{background:var(--ink);color:#fff}#pop #pcut:hover{background:var(--deep)}
+
+.capgrid{display:grid;gap:12px;margin-top:12px}
+.swatches{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+.sw{width:28px;height:28px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--ink3);cursor:pointer;padding:0}
+.sw.on{box-shadow:0 0 0 3px var(--ink)}
+input[type=color]{width:34px;height:34px;padding:0;border:0;border-radius:50%;background:none;cursor:pointer;overflow:hidden}
+input[type=color]::-webkit-color-swatch-wrapper{padding:0}input[type=color]::-webkit-color-swatch{border:2px solid #fff;box-shadow:0 0 0 1px var(--ink3);border-radius:50%}
+select,textarea{font:inherit;color:var(--ink);background:#fff;border:1.5px solid var(--ink3);border-radius:12px;padding:9px 12px}
+textarea{width:100%;resize:vertical;min-height:58px}textarea::placeholder{color:var(--ink3)}
+.caprow{display:flex;flex-wrap:wrap;align-items:center;gap:14px}
+.caprow label{font-size:12px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink2)}
+#capprev{display:grid;place-items:center;min-height:70px;border-radius:16px;background:#0b3a36;font-weight:700;text-shadow:0 1px 2px #000,0 0 1px #000}
+
+.renderbar{position:sticky;bottom:14px;z-index:5;margin-top:24px;display:flex;align-items:center;justify-content:space-between;gap:14px;padding:10px 10px 10px 22px;border-radius:999px;background:#fff;border:1.5px solid var(--ink);box-shadow:0 12px 34px rgba(5,59,54,.22)}
+.renderbar small{color:var(--ink);font-weight:700}
+#result video{max-height:46vh;margin:18px auto 0;border:1px solid var(--line)}
+#result .btn{margin-top:14px}
+.pvedit{margin-top:14px;padding:12px 14px;border:1px solid var(--line);border-radius:14px;background:rgba(255,255,255,.7)}
+.pvedit p{margin:0 0 8px;font-size:13px;color:var(--ink2)}
+.pvedit .bar{margin-top:6px}
+.pvload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;height:260px;margin:18px auto 0;max-width:300px;border:1px dashed var(--line);border-radius:16px;background:rgba(255,255,255,.7);color:var(--ink2);text-align:center;padding:0 16px}
+.pvload i{width:34px;height:34px;border:3px solid var(--mint);border-top-color:var(--deep);border-radius:50%;animation:spin .8s linear infinite}
+
+@media(max-width:900px){main{grid-template-columns:1fr;padding-top:20px}.left{position:static}.pill{display:none}.panel{padding:20px}}
+</style>
+</head>
+<body data-step="1">
+<div class="bg"></div>
+
+<header class="top">
+  <div class="brand"><span class="logo">↗</span> Cutroom</div>
+  <nav class="pill" aria-label="Progress"><span class="on" data-n="1">Upload</span><span data-n="2">Approve</span><span data-n="3">Export</span></nav>
+  <div class="count" id="cnt">01 / 03</div>
+</header>
+
+<main>
+  <aside class="left">
+    <div>
+      <div class="eyebrow">Local video studio</div>
+      <h1>Make the <em>cut.</em></h1>
+      <p class="lede">Turn a talking-head video into a vertical Reel. Cutroom spots the ums, repeats and long pauses. You decide which ones go, then it edits and adds word-by-word captions.</p>
+      <div class="chips"><span>1080 × 1920</span><span>MP4</span><span>Whisper</span><span>Runs on your Mac</span></div>
+    </div>
+    <div class="step on" data-n="1"><span class="n">01</span><div><b>Upload</b><p>Drop in a talking-head clip. Whisper listens and writes down every word.</p></div><span class="dot"></span></div>
+    <div class="step" data-n="2"><span class="n">02</span><div><b>Approve</b><p>Suggested cuts show up in a list. Tick, untick, or highlight your own words.</p></div><span class="dot"></span></div>
+    <div class="step" data-n="3"><span class="n">03</span><div><b>Export</b><p>A vertical Reel with captions, saved to your Downloads folder.</p></div><span class="dot"></span></div>
+    <div class="stage glass" id="stage" hidden>
+      <small class="cap">Preview · original footage</small>
+      <video id="src" controls></video>
+    </div>
+  </aside>
+
+  <section class="panel glass">
+    <h2>Your footage</h2>
+    <label class="drop" id="drop">
+      <input aria-label="Choose source video" id="file" type="file" accept="video/*,.mov">
+      <span class="t1" id="fname">Drop a video here, or click to choose</span>
+      <span class="t2">MP4 or MOV with speech, up to 2 GB</span>
+    </label>
+    <p id="status" class="status" role="status">Choose a video with speech, up to 2 GB.</p>
+    <div><button id="go" class="btn primary" disabled>Find cuts</button></div>
+
+    <div id="review" hidden>
+      <div class="sec">
+        <h3>Suggested cuts</h3>
+        <div id="list"></div>
+      </div>
+      <div class="sec">
+        <h3>Transcript</h3>
+        <p class="hint">Highlight words with your mouse. A Cut or Restore tag pops up above them. Click a word to hear it. Small dots are silent gaps. Whisper skips some ums, so for those use Mark start and Add cut below.</p>
+        <div id="tx"></div>
+        <div class="bar"><small id="selinfo">Highlight words to cut or restore them.</small></div>
+      </div>
+      <div class="sec">
+        <h3>Missed one?</h3>
+        <p class="hint">Pause the preview where the sound starts and press Mark start. Move to where it ends, then press Add cut.</p>
+        <div class="bar"><button id="ms" class="btn sm" type="button">Mark start</button><button id="me" class="btn sm" type="button">Add cut</button><small id="mk"></small></div>
+      </div>
+      <div class="sec">
+        <h3>Captions</h3>
+        <div class="capgrid">
+          <div class="caprow">
+            <label for="cc">Color</label>
+            <div class="swatches" id="sws"></div>
+            <input type="color" id="cc" value="#ffffff" aria-label="Pick any caption color">
+            <label for="cs">Size</label>
+            <select id="cs"><option value="regular">Regular</option><option value="large">Large</option></select>
+          </div>
+          <div id="capprev">word by word</div>
+          <textarea id="brief" maxlength="500" placeholder="Optional notes, e.g. make the captions pink"></textarea>
+        </div>
+      </div>
+      <div class="renderbar"><small id="sum"></small><button id="render" class="btn primary">Preview Reel</button></div>
+    </div>
+    <div id="result"></div>
+  </section>
+</main>
+
+<div id="pop" hidden role="toolbar" aria-label="Edit highlighted words"><button id="pcut" type="button">Cut</button><button id="prest" type="button">Restore</button></div>
+
 <script>
-const $=s=>document.querySelector(s),file=$('#file'),go=$('#go'),statusEl=$('#status'),review=$('#review'),list=$('#list'),sum=$('#sum'),result=$('#result'),src=$('#src'),renderBtn=$('#render');
+const $=s=>document.querySelector(s),file=$('#file'),go=$('#go'),statusEl=$('#status'),review=$('#review'),list=$('#list'),sum=$('#sum'),result=$('#result'),src=$('#src'),renderBtn=$('#render'),mk=$('#mk'),drop=$('#drop');
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
-let id=null,proposals=[],boxes=[],stopAt=null;
-file.onchange=()=>go.disabled=!file.files.length;
+let cTouched=false,id=null,proposals=[],boxes=[],stopAt=null,markStart=null,custom=0,toks=[];
+
+function setStep(n){document.body.dataset.step=n;$('#cnt').textContent='0'+n+' / 03';
+  document.querySelectorAll('.step,.pill span').forEach(el=>{const k=+el.dataset.n;el.classList.toggle('on',k===n);el.classList.toggle('done',k<n)})}
+
+file.onchange=()=>{go.disabled=!file.files.length;$('#fname').textContent=file.files.length?file.files[0].name:'Drop a video here, or click to choose'};
+['dragenter','dragover'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.add('over')}));
+['dragleave','drop'].forEach(ev=>drop.addEventListener(ev,e=>{e.preventDefault();drop.classList.remove('over')}));
+drop.addEventListener('drop',e=>{if(e.dataTransfer.files.length&&!file.disabled){file.files=e.dataTransfer.files;file.onchange()}});
+
+/* caption color + size */
+const PRESETS=[['#ffffff','White'],['#ffca50','Gold'],['#2dd4bf','Teal'],['#bcf570','Lime'],['#ff6eb4','Pink'],['#ff9500','Orange']];
+PRESETS.forEach(([hex,name])=>{const b=document.createElement('button');b.type='button';b.className='sw';b.style.background=hex;b.title=name;b.setAttribute('aria-label',name+' captions');
+  b.onclick=()=>{$('#cc').value=hex;cTouched=true;capPreview()};$('#sws').append(b)});
+function capPreview(){const c=$('#cc').value,p=$('#capprev');p.style.color=c;p.style.fontSize=($('#cs').value==='large'?30:22)+'px';
+  document.querySelectorAll('.sw').forEach(b=>b.classList.toggle('on',cTouched&&b.style.background&&rgbHex(b.style.background)===c))}
+function rgbHex(s){const m=s.match(/\d+/g);return m?'#'+m.slice(0,3).map(n=>(+n).toString(16).padStart(2,'0')).join(''):s}
+$('#cc').oninput=()=>{cTouched=true;capPreview()};$('#cs').onchange=capPreview;capPreview();
+
 src.ontimeupdate=()=>{if(stopAt!==null&&src.currentTime>=stopAt){src.pause();stopAt=null}};
-async function poll(){for(;;){const s=await(await fetch('/status/'+id,{cache:'no-store'})).json();statusEl.textContent=s.status;if(s.state!=='working')return s;await sleep(1500)}}
-function updateSummary(){const on=proposals.filter((p,i)=>boxes[i].checked);const secs=on.reduce((t,p)=>t+(p.end-p.start),0);sum.textContent=on.length+' of '+proposals.length+' cuts approved · about '+secs.toFixed(1)+' s removed';renderBtn.textContent='Create Reel with '+on.length+' cut'+(on.length===1?'':'s')}
+async function poll(){const t0=Date.now();statusEl.classList.add('busy');
+  for(;;){const s=await(await fetch('/status/'+id,{cache:'no-store'})).json();
+    if(s.state!=='working'){statusEl.classList.remove('busy');return s}
+    statusEl.textContent=s.status+' · '+Math.round((Date.now()-t0)/1000)+'s';const l=$('#pvl');if(l)l.textContent=statusEl.textContent;await sleep(1000)}}
+function updateSummary(){strikeWords();const on=proposals.filter((p,i)=>boxes[i].checked);const secs=on.reduce((t,p)=>t+(p.end-p.start),0);
+  sum.textContent=on.length+' of '+proposals.length+' cuts · '+secs.toFixed(1)+' s removed';renderBtn.textContent='Preview Reel'}
+function addRow(p){
+  const row=document.createElement('div'),cb=document.createElement('input'),t=document.createElement('div'),tag=document.createElement('span'),b=document.createElement('b'),small=document.createElement('small'),acts=document.createElement('div'),play=document.createElement('button'),edit=document.createElement('button'),adj=document.createElement('div');
+  p.o0=p.start;p.o1=p.end;
+  row.className='row';row.dataset.k=p.kind;cb.type='checkbox';cb.checked=p.checked;cb.setAttribute('aria-label','Cut '+p.text);cb.onchange=updateSummary;boxes.push(cb);
+  t.className='t';tag.className='tag';tag.textContent=p.reason;b.textContent=p.text;
+  const label=()=>{small.textContent=p.start.toFixed(1)+' to '+p.end.toFixed(1)+' s'+(p.context?' · '+p.context:'')};label();
+  play.className='btn sm';play.type='button';play.textContent='Play';play.onclick=()=>{src.currentTime=Math.max(0,p.start-1);stopAt=p.end+1;src.play()};
+  edit.className='btn sm';edit.type='button';edit.textContent='Edit';edit.onclick=()=>{adj.hidden=!adj.hidden};
+  /* start/end nudgers: click = 0.1 s, shift-click = 0.5 s */
+  adj.className='adj';adj.hidden=true;
+  const vals={};
+  const refresh=()=>{vals.start.textContent=p.start.toFixed(2)+' s';vals.end.textContent=p.end.toFixed(2)+' s';label();
+    p.edited=Math.abs(p.start-p.o0)>.004||Math.abs(p.end-p.o1)>.004;updateSummary()};
+  const nudge=(which,d)=>{const max=isFinite(src.duration)?src.duration:1e6;let s=p.start,e=p.end;
+    if(which==='start')s=Math.max(0,Math.min(s+d,e-.05));else e=Math.min(max,Math.max(e+d,s+.05));
+    if(e-s>30)return;p.start=s;p.end=e;refresh();src.currentTime=Math.max(0,(which==='start'?s:e)-.5);stopAt=(which==='start'?s:e)+.5;src.play()};
+  ['start','end'].forEach(which=>{const g=document.createElement('div'),lab=document.createElement('span'),v=document.createElement('span'),m=document.createElement('button'),pl=document.createElement('button');
+    g.className='grp';lab.textContent=which==='start'?'Starts':'Ends';v.className='v';vals[which]=v;
+    m.type=pl.type='button';m.className=pl.className='btn xs';m.textContent='−';pl.textContent='+';
+    m.title=pl.title='Click for 0.1 s, shift-click for 0.5 s';
+    m.onclick=e=>nudge(which,e.shiftKey?-.5:-.1);pl.onclick=e=>nudge(which,e.shiftKey?.5:.1);
+    g.append(lab,m,v,pl);adj.append(g)});
+  const reset=document.createElement('button');reset.type='button';reset.className='btn xs';reset.textContent='Reset';
+  reset.onclick=()=>{p.start=p.o0;p.end=p.o1;refresh()};adj.append(reset);
+  vals.start.textContent=p.start.toFixed(2)+' s';vals.end.textContent=p.end.toFixed(2)+' s';
+  t.append(tag,b,small,adj);acts.append(edit,play);row.append(cb,t,acts);list.append(row)}
 function showReview(s){
-  proposals=s.proposals;boxes=[];list.replaceChildren();result.replaceChildren();
-  src.src='/source/'+id;
-  if(!proposals.length){const p=document.createElement('p');p.textContent='No cuts suggested. You can still create the captioned vertical Reel.';list.append(p)}
-  for(const p of proposals){
-    const row=document.createElement('div'),cb=document.createElement('input'),t=document.createElement('div'),tag=document.createElement('span'),b=document.createElement('b'),small=document.createElement('small'),play=document.createElement('button');
-    row.className='row';cb.type='checkbox';cb.checked=p.checked;cb.setAttribute('aria-label','Cut '+p.text);cb.onchange=updateSummary;boxes.push(cb);
-    t.className='t';tag.className='tag';tag.textContent=p.reason;b.textContent=p.text;
-    small.textContent=p.start.toFixed(1)+' s'+(p.context?' · '+p.context:'');
-    play.className='p';play.textContent='Play';play.onclick=()=>{src.currentTime=Math.max(0,p.start-1);stopAt=p.end+1;src.play()};
-    t.append(tag,b,small);row.append(cb,t,play);list.append(row)}
-  review.hidden=false;updateSummary();statusEl.textContent=s.status+'. Play each one, untick any you want to keep.'}
-go.onclick=async()=>{go.disabled=file.disabled=true;review.hidden=true;result.replaceChildren();
-  try{statusEl.textContent='Uploading footage…';
+  proposals=s.proposals.slice();boxes=[];list.replaceChildren();result.replaceChildren();markStart=null;custom=0;mk.textContent='';
+  src.src='/source/'+id;buildTx(s.words||[]);
+  if(!proposals.length){const p=document.createElement('p');p.className='hint';p.textContent='No cuts suggested. Highlight words in the transcript to add your own, or just create the captioned vertical Reel.';list.append(p)}
+  proposals.forEach(addRow);
+  pop.hidden=true;review.hidden=false;$('#stage').hidden=false;document.body.classList.add('reviewing');setStep(2);updateSummary();
+  statusEl.textContent=s.status+'. Play each one, untick any you want to keep.'}
+function buildTx(words){
+  const tx=$('#tx');tx.replaceChildren();toks=[];let prev=0;
+  words.forEach(([w,s,e])=>{
+    if(s-prev>=.4){const g=document.createElement('span');g.className='gap';g.textContent='·';g.title=(s-prev).toFixed(1)+' s of silence';tx.append(g);toks.push({el:g,s:prev,e:s,gap:true})}
+    const el=document.createElement('span');el.textContent=w;tx.append(el,' ');toks.push({el,s,e,gap:false});prev=e});
+  if(!words.length)tx.textContent='(nothing recognised)'}
+function picked(){const sel=getSelection();if(!sel.rangeCount||sel.isCollapsed)return[];const r=sel.getRangeAt(0);return toks.filter(t=>r.intersectsNode(t.el))}
+function strikeWords(){const on=proposals.filter((p,i)=>boxes[i]&&boxes[i].checked);
+  toks.forEach(t=>{if(t.gap)return;const m=(t.s+t.e)/2;t.el.classList.toggle('cut',on.some(p=>m>=p.start&&m<=p.end))})}
+const pop=$('#pop'),txEl=$('#tx');let dragging=false;
+function isCut(t){const m=(t.s+t.e)/2;return proposals.some((q,i)=>boxes[i]&&boxes[i].checked&&m>=q.start&&m<=q.end)}
+function showPop(){const p=picked(),info=$('#selinfo');
+  if(!p.length){pop.hidden=true;info.textContent='Highlight words to cut or restore them.';return}
+  const n=p.filter(t=>!t.gap).length;info.textContent=n+' word'+(n===1?'':'s')+' highlighted · '+(p[p.length-1].e-p[0].s).toFixed(1)+' s';
+  if(dragging){pop.hidden=true;return}
+  const r=getSelection().getRangeAt(0),first=r.getClientRects()[0]||r.getBoundingClientRect(),bb=r.getBoundingClientRect(),box=txEl.getBoundingClientRect();
+  if(first.bottom<box.top||first.top>box.bottom||first.bottom<0||first.top>innerHeight){pop.hidden=true;return}
+  $('#pcut').hidden=!p.some(t=>!isCut(t));$('#prest').hidden=!p.some(isCut);
+  pop.hidden=false;const w=pop.offsetWidth;
+  pop.style.left=Math.min(innerWidth-w/2-8,Math.max(w/2+8,bb.left+bb.width/2))+'px';pop.style.top=Math.max(56,first.top)+'px'}
+document.addEventListener('selectionchange',()=>{if(!dragging)showPop()});
+txEl.addEventListener('mousedown',()=>{dragging=true;pop.hidden=true});
+document.addEventListener('mouseup',()=>{if(dragging){dragging=false;setTimeout(showPop,0)}});
+txEl.addEventListener('scroll',showPop);addEventListener('scroll',showPop,true);
+pop.onmousedown=e=>e.preventDefault();
+txEl.onclick=e=>{const t=toks.find(t=>t.el===e.target);if(t&&getSelection().isCollapsed){src.currentTime=Math.max(0,t.s-.3);stopAt=t.e+.4;src.play()}};
+function addCustom(a,b,text){const c={id:'c'+(++custom),kind:'custom',reason:'Your cut',text,context:'',start:a,end:b,checked:true};proposals.push(c);addRow(c);list.scrollTop=list.scrollHeight}
+function donePick(){getSelection().removeAllRanges();pop.hidden=true;updateSummary()}
+$('#pcut').onclick=()=>{const p=picked();if(!p.length)return;
+  const first=p[0],last=p[p.length-1],before=toks[toks.indexOf(first)-1],after=toks[toks.indexOf(last)+1];
+  let a=Math.max(0,first.s-(first.gap?0:.03)),b=last.e+(last.gap?0:.02);
+  if(before)a=Math.max(a,before.e);if(after)b=Math.min(b,after.s);
+  if(b-a>30){$('#selinfo').textContent='That is over 30 s. Highlight a smaller piece.';return}
+  addCustom(a,b,'Cut: '+(p.filter(t=>!t.gap).map(t=>t.el.textContent).join(' ')||'silence'));donePick()};
+$('#prest').onclick=()=>{const p=picked();if(!p.length)return;const rs=p[0].s,re=p[p.length-1].e;
+  proposals.slice().forEach((q,i)=>{if(!boxes[i]||!boxes[i].checked)return;
+    if(!p.some(t=>{const m=(t.s+t.e)/2;return m>=q.start&&m<=q.end}))return;
+    boxes[i].checked=false;  /* keep the parts of this cut that were not highlighted */
+    [[q.start,rs],[re,q.end]].forEach(([a,b])=>{if(b-a>.08)addCustom(a,b,'Rest of: '+q.text)})});
+  donePick()};
+$('#ms').onclick=()=>{markStart=src.currentTime;mk.textContent='Start marked at '+markStart.toFixed(2)+' s. Move to where it ends and press Add cut.'};
+$('#me').onclick=()=>{const end=src.currentTime;
+  if(markStart===null||end<=markStart+.05){mk.textContent='Press Mark start first, then move later in the video and press Add cut.';return}
+  const p={id:'c'+(++custom),kind:'custom',reason:'Your cut',text:'Cut '+markStart.toFixed(2)+' to '+end.toFixed(2)+' s',context:'',start:markStart,end:end,checked:true};
+  proposals.push(p);addRow(p);list.scrollTop=list.scrollHeight;markStart=null;mk.textContent='Added.';updateSummary()};
+go.onclick=async()=>{go.disabled=file.disabled=true;drop.style.opacity=.6;review.hidden=true;$('#stage').hidden=true;document.body.classList.remove('reviewing');setStep(1);result.replaceChildren();
+  try{statusEl.textContent='Uploading footage…';statusEl.classList.add('busy');
     const r=await fetch('/upload',{method:'POST',headers:{'X-Studio':'__TOKEN__'},body:file.files[0]});
     if(!r.ok)throw Error(r.status===409?'Another video is processing. Try again shortly.':'Upload failed. Check the file size and try again.');
     id=await r.text();const s=await poll();if(s.state==='failed')throw Error(s.error);showReview(s)}
-  catch(e){statusEl.textContent=e.message}finally{go.disabled=file.disabled=false}};
+  catch(e){statusEl.textContent=e.message}finally{statusEl.classList.remove('busy');go.disabled=file.disabled=false;drop.style.opacity=1}};
 renderBtn.onclick=async()=>{renderBtn.disabled=true;result.replaceChildren();
-  try{const ids=proposals.filter((p,i)=>boxes[i].checked).map(p=>p.id);
-    const r=await fetch('/render/'+id,{method:'POST',headers:{'X-Studio':'__TOKEN__','Content-Type':'application/json'},body:JSON.stringify({ids,prompt:$('#brief').value})});
+  const ph=document.createElement('div');ph.className='pvload';ph.innerHTML='<i></i><span id="pvl">Rendering your Reel…</span>';result.append(ph);ph.scrollIntoView({behavior:'smooth',block:'nearest'});
+  try{const on=proposals.filter((p,i)=>boxes[i].checked);
+    const ids=on.filter(p=>typeof p.id==='number'&&!p.edited).map(p=>p.id),extra=on.filter(p=>typeof p.id!=='number'||p.edited).map(p=>[p.start,p.end]);
+    statusEl.classList.add('busy');statusEl.textContent='Starting…';const r=await fetch('/render/'+id,{method:'POST',headers:{'X-Studio':'__TOKEN__','Content-Type':'application/json'},body:JSON.stringify({ids,extra,prompt:$('#brief').value+(cTouched?' '+$('#cc').value:'')+($('#cs').value==='large'?' large':'')})});
     if(!r.ok)throw Error(r.status===409?'Another job is running. Try again shortly.':'Could not start the render.');
     const s=await poll();if(s.error)throw Error(s.error);
-    statusEl.textContent='Ready · '+s.caption_style+' · '+s.cuts_applied+' cuts. Change your picks and render again if you like.';
-    const v=document.createElement('video'),a=document.createElement('a');v.controls=true;v.src=a.href='/video/'+id+'?'+Date.now();a.download='Cutroom-Reel.mp4';a.textContent='Download Reel';result.append(v,a)}
-  catch(e){statusEl.textContent=e.message}finally{renderBtn.disabled=false}};
-</script></html>
+    statusEl.textContent='Ready · '+s.caption_style+' · '+s.cuts_applied+' cuts. This is exactly what you will get. Change your picks and preview again, or download it.';
+    result.replaceChildren();
+    const v=document.createElement('video'),bar=document.createElement('div'),dl=document.createElement('button'),note=document.createElement('small'),alt=document.createElement('a');
+    v.controls=true;v.src='/video/'+id+'?'+Date.now();bar.className='bar';
+    dl.className='btn primary';dl.type='button';dl.textContent='Download';
+    dl.onclick=async()=>{dl.disabled=true;try{const r=await fetch('/save/'+id,{method:'POST',headers:{'X-Studio':'__TOKEN__'}});if(!r.ok)throw Error();
+      const j=await r.json();note.textContent='Saved to '+j.saved_to;dl.textContent='Saved'}catch(e){note.textContent='Could not save. Try the browser link.';dl.disabled=false}};
+    alt.href='/video/'+id;alt.download='Cutroom-Reel.mp4';alt.textContent='or download through the browser';alt.style.cssText='font-size:13px;color:var(--ink2)';
+    const cuts=(s.cuts_used||[]).slice().sort((x,y)=>x[0]-y[0]),ed=document.createElement('div'),ro=document.createElement('small'),msg=document.createElement('small'),eb=document.createElement('div');
+    const mkb=t=>{const b=document.createElement('button');b.type='button';b.className='btn sm';b.textContent=t;return b},m1=mkb('Mark start'),m2=mkb('Add cut'),m3=mkb('Cut this word');
+    const p2s=t=>{let x=t;for(const [a,b] of cuts){if(x>=a)x+=b-a;else break}return x},tokAt=x=>toks.find(t=>!t.gap&&x>=t.s-.04&&x<=t.e+.04);
+    const upd=()=>{const x=p2s(v.currentTime),t=tokAt(x);ro.textContent=(t?'At playhead: “'+t.el.textContent.trim()+'”':'At playhead: no recognised word')+' · original '+x.toFixed(2)+' s';m3.hidden=!t};
+    v.ontimeupdate=upd;v.onseeked=upd;v.onpause=upd;let pm=null;
+    m1.onclick=()=>{pm=p2s(v.currentTime);msg.textContent='Start marked. Move to where the sound ends and press Add cut.'};
+    m2.onclick=()=>{const e=p2s(v.currentTime);if(pm===null||e<=pm+.05){msg.textContent='Press Mark start first, then move later in the preview and press Add cut.';return}
+      if(e-pm>30){msg.textContent='That is over 30 s. Pick a smaller piece.';return}
+      addCustom(pm,e,'Cut '+pm.toFixed(2)+' to '+e.toFixed(2)+' s (from preview)');pm=null;updateSummary();msg.textContent='Added. Click Preview Reel to see it without that part.'};
+    m3.onclick=()=>{const x=p2s(v.currentTime),t=tokAt(x);if(!t)return;const i=toks.indexOf(t),bf=toks[i-1],af=toks[i+1];
+      let a=Math.max(0,t.s-.03),b=t.e+.02;if(bf)a=Math.max(a,bf.e);if(af)b=Math.min(b,af.s);
+      addCustom(a,b,'Cut: '+t.el.textContent.trim());updateSummary();msg.textContent='Cut “'+t.el.textContent.trim()+'”. Click Preview Reel to update.'};
+    ed.className='pvedit';ed.innerHTML='<p>Still hear an “uh”? Pause the preview on it, then cut it here. Press Preview Reel again to update.</p>';
+    eb.className='bar';eb.append(m1,m2,m3,ro,msg);ed.append(eb);m3.hidden=true;
+    bar.append(dl,alt,note);result.append(v,ed,bar);setStep(3);
+    result.scrollIntoView({behavior:'smooth',block:'nearest'})}
+  catch(e){result.replaceChildren();statusEl.textContent=e.message}finally{statusEl.classList.remove('busy');renderBtn.disabled=false}};
+</script>
+</body>
+</html>

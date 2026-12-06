@@ -53,6 +53,23 @@ def propose(segments, silences):
                                   text=f"{a_w['word'].strip()} {b_w['word'].strip()}",
                                   context=_context(all_words, i, 2), start=a, end=b, checked=False))
 
+    # 2b. Doubled words and phrases ("I I think", "the the", "I think I think"). Fillers in between are ignored.
+    core = [i for i, tk in enumerate(toks) if tk not in FILLERS]
+    for n in (3, 2, 1):
+        for k in range(len(core) - 2 * n + 1):
+            first, second = core[k:k + n], core[k + n:k + 2 * n]
+            if [toks[i] for i in first] != [toks[i] for i in second]:
+                continue
+            last_first, b_w = all_words[first[-1]], all_words[second[0]]
+            if b_w['start'] - last_first['end'] > .6 or re.search(r'[.!?…]$', last_first['word']):
+                continue
+            lo = all_words[first[0] - 1]['end'] if first[0] else 0
+            a, b = max(lo, all_words[first[0]]['start'] - .03), b_w['start'] - .01
+            if b > a and not any(it['kind'] == 'stutter' and it['start'] <= a and it['end'] >= b for it in items):
+                items.append(dict(kind='stutter', reason='Repeated word', checked=True,
+                                  text=' '.join(all_words[i]['word'].strip() for i in first),
+                                  context=_context(all_words, first[0], first[-1] - first[0] + 1), start=a, end=b))
+
     # 3. Long pauses.
     for a, b in silences:
         if b - a > .8:
