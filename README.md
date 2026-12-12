@@ -1,6 +1,10 @@
-# CPSC-1710-Final-Project-Social-Media-Manager
+# Cutroom
 
-Cutroom is a local app that cuts the ums, pauses and repeated takes out of talking-head videos. To run it, see [cutroom/README.md](cutroom/README.md).
+**Edit a talking-head video by editing its transcript.** Cutroom suggests cuts (ums, long pauses, repeated takes), the creator approves each one, and it exports a vertical Reel with word-by-word captions. Everything runs on your own computer. To run it, see [cutroom/README.md](cutroom/README.md).
+
+![Six seconds of a Reel exported by Cutroom (clip1, default cuts)](docs/images/reel-demo.gif)
+
+CPSC 1710 final project, December 2026. Team: Iulia (ROLE), Angela (ROLE), NAMES. <!-- TODO: fill in full names and roles -->
 
 ## Introduction
 
@@ -46,6 +50,8 @@ We ran Cutroom on 2 clips, with the default settings and no manual edits. The ta
 | clip1.mp4 | 33.4 | 33 | 10 | 3 | 5 | 2 | 10 | 11.2 | 22.3 | 17 | 6 | 3 | 0 |
 | IMG_8742.MOV | 27.3 | 32 | 7 | 1 | 5 | 1 | 7 | 9.2 | 18.2 | 19 | 12 | 0 | 2 |
 
+**Main finding: pauses worked, fillers did not.** In clip1, Cutroom found all 3 ums and uhs, and all 3 were still audible in the finished Reel.
+
 **What worked.** In our two test clips, Cutroom was best at pauses. In clip1, it made 5 pause cuts, and 33.4 seconds became 22.3 seconds. In IMG_8742.MOV, 27.3 seconds became 18.2 seconds. Each clip took under 20 seconds to analyze and under 15 seconds to render.
 
 **What it missed.** In clip1, Cutroom listed 3 ums and uhs, and 3 were still audible in the Reel, at about 2, 6 and 18 seconds. The first one came right before "testing". In IMG_8742.MOV, no ums or uhs were left, but "Take two" was still repeated at about 4 seconds, and "Yes, Angela" at about 14 seconds. The repeat rules need a sentence of three or more words, or the same words back to back with no full stop between them. Those two repeats are shorter than that. Two clips is a small sample, so we read these as examples, not as rates.
@@ -68,13 +74,22 @@ One thing stands out. Cutroom's cut for the first "um" ran from 2.09 s to 5.31 s
 ![Preview with the edit panel under it](docs/images/preview-edit.png)
 *Figure 2. Pausing the preview on a leftover "uh" and cutting it by hand. This run has hand-made edits, so it is not one of the two default-settings runs in the table.*
 
-![Six seconds of the exported Reel (clip1, default cuts)](docs/images/reel-demo.gif)
-*Figure 3. Six seconds of the exported Reel (clip1, default cuts).*
-
 Full Reels (click to watch):
 
 - [clip1 with the default cuts only, 22 seconds](docs/clip1-reel.mp4). This is the run in the table.
 - [clip1 after our hand edits, 19 seconds](docs/final-reel.mp4). This is the final Reel from the screenshot in Figure 2.
+
+### Reproduce our results
+
+After setting up Cutroom as described in [cutroom/README.md](cutroom/README.md), run these from the `cutroom` folder:
+
+```sh
+python evaluate.py clip1.mp4 IMG_8742.MOV   # prints the results table and saves the Reels to eval_out/
+python show_cuts.py clip1.mp4               # prints the Before and After transcript
+```
+
+<!-- TODO: commit clip1.mp4 to docs/ (with Angela's OK) so anyone can run these. -->
+Whisper's output can differ slightly between machines and versions, so timings may not match exactly.
 
 
 ## Discussion
@@ -82,5 +97,9 @@ Full Reels (click to watch):
 **What surprised us.** Cutroom made mistakes often. In clip1, it listed 3 ums and uhs, but we still heard all 3 in the finished Reel, at about 2, 6 and 18 seconds. Even when a cut worked, the join could sound abrupt. That is why we added manual editing. Users can highlight words in the transcript to cut or restore them. They can also nudge where a cut starts and ends, or mark a sound Whisper missed. And they can pause the edited preview on a leftover "uh" and cut it right there.
 
 **Why the human stays in charge.** The creator films the video and approves every cut. That keeps the result feeling real, not generated. At Cutroom, we want to ensure that the human stays in the loop and keeps the creative direction.
+
+**Caveats.** We tested only 2 clips, both recorded by our team with mistakes made on purpose. We counted leftover ums by ear, not against a hand-labelled list of every um and pause. We did not time Cutroom against editing the same clip in CapCut. Filler detection is tuned for English only.
+
+**Broader implications.** For short social video, the model's mistakes are exactly the ones viewers notice, so a tool that suggests and explains, then lets a person decide, is more useful than one-click automation. This matters most for small businesses whose appeal is being real.
 
 **What comes next.** We would like to add a short fade at each join, so the cuts sound smoother. We think Whisper's timestamps for ums and uhs can be slightly off, so we would also test wider cuts around them. After that, we would love to add music and sound effects, where the owner approves the tool's suggestions. Another idea is more advanced editing, like motion graphics and animations.
