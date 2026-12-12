@@ -1,10 +1,12 @@
 # Cutroom
 
+**[Watch the 99-second demo](docs/Cutroom-Demo-v3.mp4)**
+
 **Edit a talking-head video by editing its transcript.** Cutroom suggests cuts (ums, long pauses, repeated takes), the creator approves each one, and it exports a vertical Reel with word-by-word captions. Everything runs on your own computer. To run it, see [cutroom/README.md](cutroom/README.md).
 
 ![Six seconds of a Reel exported by Cutroom (clip1, default cuts)](docs/images/reel-demo.gif)
 
-CPSC 1710 final project, December 2026. Team: Iulia (ROLE), Angela (ROLE), NAMES. <!-- TODO: fill in full names and roles -->
+CPSC 1710 final project, December 2026. Team: Iulia Teleuca, Angela Wang, Nishtha Bahal.
 
 ## Introduction
 
@@ -50,7 +52,7 @@ We ran Cutroom on 2 clips, with the default settings and no manual edits. The ta
 | clip1.mp4 | 33.4 | 33 | 10 | 3 | 5 | 2 | 10 | 11.2 | 22.3 | 17 | 6 | 3 | 0 |
 | IMG_8742.MOV | 27.3 | 32 | 7 | 1 | 5 | 1 | 7 | 9.2 | 18.2 | 19 | 12 | 0 | 2 |
 
-**Main finding: pauses worked, fillers did not.** In clip1, Cutroom found all 3 ums and uhs, and all 3 were still audible in the finished Reel.
+**Main finding: pauses worked, fillers were hit and miss.** Pauses were cut in both clips. In clip1, all 3 ums and uhs were still audible in the finished Reel, while the 1 filler in IMG_8742.MOV was gone.
 
 **What worked.** In our two test clips, Cutroom was best at pauses. In clip1, it made 5 pause cuts, and 33.4 seconds became 22.3 seconds. In IMG_8742.MOV, 27.3 seconds became 18.2 seconds. Each clip took under 20 seconds to analyze and under 15 seconds to render.
 
@@ -84,11 +86,12 @@ Full Reels (click to watch):
 After setting up Cutroom as described in [cutroom/README.md](cutroom/README.md), run these from the `cutroom` folder:
 
 ```sh
-python evaluate.py clip1.mp4 IMG_8742.MOV   # prints the results table and saves the Reels to eval_out/
-python show_cuts.py clip1.mp4               # prints the Before and After transcript
+python evaluate.py your-clip-1.mp4 your-clip-2.mp4   # prints a results table and saves the Reels to eval_out/
+python show_cuts.py your-clip-1.mp4                  # prints the Before and After transcript
 ```
 
-<!-- TODO: commit clip1.mp4 to docs/ (with Angela's OK) so anyone can run these. -->
+We did not include our two test clips in the repo, so your numbers will differ from ours.
+
 Whisper's output can differ slightly between machines and versions, so timings may not match exactly.
 
 
