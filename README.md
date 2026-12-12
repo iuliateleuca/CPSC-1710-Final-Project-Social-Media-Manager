@@ -2,6 +2,8 @@
 
 **[Watch the 99-second demo](docs/Cutroom-Demo-v3.mp4)**
 
+The footage and screenshots are ours. The demo was edited with AI (zooms, captions and music) from those materials, following Angela's directions.
+
 **Edit a talking-head video by editing its transcript.** Cutroom suggests cuts (ums, long pauses, repeated takes), the creator approves each one, and it exports a vertical Reel with word-by-word captions. Everything runs on your own computer. To run it, see [cutroom/README.md](cutroom/README.md).
 
 ![Six seconds of a Reel exported by Cutroom (clip1, default cuts)](docs/images/reel-demo.gif)
@@ -86,11 +88,11 @@ Full Reels (click to watch):
 After setting up Cutroom as described in [cutroom/README.md](cutroom/README.md), run these from the `cutroom` folder:
 
 ```sh
-python evaluate.py your-clip-1.mp4 your-clip-2.mp4   # prints a results table and saves the Reels to eval_out/
-python show_cuts.py your-clip-1.mp4                  # prints the Before and After transcript
+python evaluate.py ../docs/raw/clip1.mp4 ../docs/raw/clip2.mp4   # prints a results table and saves the Reels to eval_out/
+python show_cuts.py ../docs/raw/clip1.mp4                  # prints the Before and After transcript
 ```
 
-We did not include our two test clips in the repo, so your numbers will differ from ours.
+Our two test clips are in `docs/raw/`. `clip2.mp4` is the clip called IMG_8742.MOV in the table. We shrank both from 4K to 1080x1920 so they fit on GitHub, so your numbers may differ slightly from ours.
 
 Whisper's output can differ slightly between machines and versions, so timings may not match exactly.
 
